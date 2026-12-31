@@ -1,0 +1,1277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Example · Exposure Lens · Windows security review</title>
+<style>:root {
+  --ink: #14283b;
+  --soft: #566a7c;
+  --line: #dce4ea;
+  --mint: #007865;
+  --navy: #122a3c;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f3f6f8;
+  color: var(--ink);
+  font:
+    14px/1.48 "Segoe UI",
+    -apple-system,
+    BlinkMacSystemFont,
+    Arial,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+[hidden] {
+  display: none !important;
+}
+svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+button,
+select {
+  font: inherit;
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  min-width: 0;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+button:disabled {
+  cursor: default;
+}
+button:focus-visible,
+select:focus-visible {
+  outline: 3px solid #139f94;
+  outline-offset: -3px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+.wrap {
+  width: min(1220px, 93vw);
+  margin: auto;
+}
+header {
+  background: var(--navy);
+  color: #fff;
+}
+.bar,
+.brand,
+.tools,
+.line,
+.intro,
+.private,
+.metrics,
+.observed,
+h3,
+.eyebrow,
+.badge,
+footer,
+.ring {
+  display: flex;
+  align-items: center;
+}
+.bar,
+.line,
+.intro,
+footer {
+  justify-content: space-between;
+}
+.bar {
+  height: 68px;
+  gap: 10px;
+}
+.brand {
+  font-size: 21px;
+  letter-spacing: -0.7px;
+  font-weight: 660;
+  gap: 10px;
+}
+.logo {
+  width: 38px;
+  height: 38px;
+}
+.tools {
+  gap: 12px;
+  font-size: 13px;
+}
+.tools button {
+  padding: 9px 14px;
+  border: 1px solid #4d6473;
+  border-radius: 8px;
+}
+.tools svg {
+  width: 16px;
+  height: 16px;
+}
+.tools button:hover {
+  background: #224355;
+}
+.private {
+  font-size: 12px;
+  color: #b8e6db;
+  gap: 6px;
+  margin-right: 12px;
+}
+#printBtn {
+  background: #e5fff7;
+  color: #0f4139;
+  border-color: #e5fff7;
+}
+#printBtn:hover {
+  background: white;
+}
+.intro {
+  gap: 14px;
+  margin: 28px 0 21px;
+}
+.eyebrow {
+  text-transform: uppercase;
+  font-weight: 680;
+  letter-spacing: 1.35px;
+  font-size: 11px;
+  color: var(--mint);
+  gap: 9px;
+}
+h1 {
+  font-size: clamp(29px, 2.65vw, 37px);
+  letter-spacing: -1.5px;
+  line-height: 1.16;
+  margin-top: 5px;
+  font-weight: 660;
+}
+.stamp {
+  text-align: right;
+  color: var(--soft);
+  font-size: 12px;
+}
+.stamp time {
+  display: block;
+  font-weight: 580;
+  color: var(--ink);
+  font-size: 13px;
+  margin-top: 5px;
+}
+.alert,
+.delta {
+  border-radius: 9px;
+  padding: 11px 18px;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+.alert {
+  background: #fff0d7;
+  color: #84470c;
+}
+.delta {
+  background: #e0f0f6;
+  color: #1e5369;
+}
+.metrics,
+.panel,
+dialog {
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow:
+    0 2px 6px #22384d06,
+    0 1px 2px #13294006;
+  border-radius: 15px;
+  overflow: hidden;
+  min-width: 0;
+}
+.metrics {
+  align-items: stretch;
+}
+.Action {
+  --tone: #ad3628;
+  --dot: #d44a3b;
+  --tint: #ffebe6;
+}
+.Review {
+  --tone: #935200;
+  --dot: #d28a16;
+  --tint: #fff3db;
+}
+.Unknown {
+  --tone: #4f6086;
+  --dot: #7d8db1;
+  --tint: #eef1fb;
+}
+.Passed,
+.all {
+  --tone: #067361;
+  --dot: #12987f;
+  --tint: #e1f6ee;
+}
+.metric {
+  padding: 19px 20px;
+  flex: 1;
+  gap: 15px;
+  position: relative;
+  justify-content: center;
+}
+.metric.all {
+  flex: 1.21;
+}
+.metric:not(.all):before {
+  content: "";
+  position: absolute;
+  background: var(--line);
+  width: 1px;
+  left: 0;
+  height: 49px;
+  top: calc(50% - 24px);
+}
+.metric[aria-pressed="true"] {
+  box-shadow: inset 0 -3px var(--dot);
+  background: color-mix(in srgb, var(--tint) 34%, white);
+}
+.metric:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tint) 55%, white);
+}
+.ring {
+  width: 64px;
+  height: 64px;
+  justify-content: center;
+  position: relative;
+}
+.ring svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.ring circle {
+  stroke: var(--dot);
+  stroke-linecap: butt;
+}
+.ring b {
+  font-size: 21px;
+  letter-spacing: -0.65px;
+}
+.glyph {
+  width: 42px;
+  height: 42px;
+  background: var(--tint);
+  color: var(--tone);
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+}
+.glyph svg {
+  width: 22px;
+  height: 22px;
+}
+.metrictext {
+  display: grid;
+  text-align: left;
+  gap: 3px;
+  color: var(--soft);
+  font-weight: 500;
+  font-size: 13px;
+}
+.metrictext b {
+  font-size: 29px;
+  line-height: 1.12;
+  font-weight: 680;
+  color: var(--ink);
+}
+.metrictext strong {
+  font-size: 16px;
+  letter-spacing: -0.32px;
+  color: var(--ink);
+}
+.layout {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: 0.88fr 1.24fr;
+  gap: 20px;
+  align-items: start;
+}
+h2 {
+  font-size: 20px;
+  letter-spacing: -0.55px;
+  font-weight: 660;
+}
+.listhead {
+  padding: 15px 21px;
+  border-bottom: 1px solid var(--line);
+}
+.listhead h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+}
+#count {
+  font-size: 12px;
+  color: #516478;
+  background: #eff3f6;
+  padding: 2px 8px;
+  border-radius: 7px;
+}
+select {
+  padding: 7px 10px;
+  border: 1px solid #d6dfe6;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #344e63;
+}
+.list {
+  max-height: 434px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #bfccd7 transparent;
+}
+.item {
+  display: grid;
+  grid-template-columns: 34px 1fr auto 18px;
+  text-align: left;
+  gap: 11px;
+  padding: 10px 20px;
+  width: 100%;
+  min-height: 62px;
+  border-bottom: 1px solid #e9eef1;
+}
+.item:hover {
+  background: #f7fafd;
+}
+.item[aria-pressed="true"] {
+  background: #e9f7f4;
+  box-shadow: inset 3px 0 #018671;
+}
+.area {
+  width: 33px;
+  height: 33px;
+  padding: 7px;
+  border-radius: 9px;
+  color: #546b81;
+  background: #eef3f7;
+}
+.item[aria-pressed="true"] .area {
+  color: #067766;
+  background: #d3f0e9;
+}
+.itemtitle {
+  display: block;
+  line-height: 1.37;
+  font-size: 13.5px;
+}
+small {
+  display: block;
+  color: var(--soft);
+  font-size: 11.6px;
+  font-weight: 400;
+  margin-top: 4px;
+}
+.badge {
+  gap: 7px;
+  font-size: 11.5px;
+  line-height: 1.28;
+  font-weight: 600;
+  background: var(--tint);
+  color: var(--tone);
+  border-radius: 30px;
+  padding: 6px 11px;
+  white-space: nowrap;
+}
+.badge i {
+  width: 6px;
+  height: 6px;
+  background: var(--dot);
+  border-radius: 50%;
+}
+.chev {
+  color: #91a2af;
+  width: 15px;
+}
+.item[aria-pressed="true"] .chev {
+  color: var(--mint);
+}
+.listfoot {
+  font-size: 12px;
+  color: var(--soft);
+  padding: 15px 22px;
+  border-top: 1px solid var(--line);
+}
+#reset {
+  color: var(--mint);
+}
+#reset:disabled {
+  color: #647582;
+}
+#reset:enabled:hover {
+  text-decoration: underline;
+}
+.detail {
+  outline: none;
+  scroll-margin-top: 14px;
+}
+article {
+  padding: 23px 27px 18px;
+}
+.interactive article:not(.selected) {
+  display: none;
+}
+.detailhead {
+  gap: 9px;
+}
+.detailhead .eyebrow {
+  font-size: 10.6px;
+  letter-spacing: 1.12px;
+  color: #526980;
+}
+article h2 {
+  font-size: 25px;
+  letter-spacing: -0.85px;
+  line-height: 1.2;
+  margin: 10px 0 15px;
+}
+.observed {
+  gap: 12px;
+  font-size: 14px;
+  align-items: flex-start;
+  line-height: 1.53;
+  background: color-mix(in srgb, var(--tint) 72%, white);
+  padding: 13px 15px;
+  border-radius: 9px;
+  color: #203445;
+  font-weight: 530;
+}
+.observed svg {
+  color: var(--tone);
+  margin-top: 2px;
+}
+.meaning,
+.steps p {
+  font-size: 13.5px;
+  line-height: 1.58;
+  color: #485e71;
+}
+.meaning {
+  margin: 12px 0 16px;
+}
+.steps {
+  border-top: 1px solid #e5ebef;
+  padding: 16px 0 2px;
+  display: grid;
+  gap: 16px;
+}
+h3 {
+  gap: 10px;
+  font-size: 14px;
+  letter-spacing: -0.2px;
+  font-weight: 650;
+}
+h3 span {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #dcf3ed;
+  color: #086d5e;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+}
+.steps p {
+  padding-left: 32px;
+  margin-top: 4px;
+}
+.steps .location {
+  color: #146b62;
+  font-weight: 550;
+}
+.source {
+  font-size: 11.5px;
+  color: var(--soft);
+  border-top: 1px solid #e7edf1;
+  padding-top: 14px;
+  margin-top: 15px;
+}
+.change {
+  margin: 10px 0;
+  color: #315677;
+  font-size: 13px;
+}
+#empty {
+  padding: 32px;
+  color: var(--soft);
+}
+footer {
+  align-items: flex-start;
+  margin: 20px 0 26px;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+  color: #52677b;
+  font-size: 12px;
+  gap: 12px;
+}
+dialog {
+  padding: 24px;
+  max-width: min(90vw, 475px);
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #142a3d70;
+}
+dialog p {
+  font-size: 14px;
+  margin: 15px 0 6px;
+  line-height: 1.65;
+  color: var(--soft);
+}
+kbd {
+  font: 600 12px monospace;
+  border: 1px solid var(--line);
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #f2f6fa;
+  color: #253d51;
+}
+#close {
+  font-size: 23px;
+  padding: 2px 7px;
+}
+
+@media (max-width: 1100px) {
+  .metric {
+    gap: 11px;
+    padding: 16px 9px;
+  }
+  .metrics .all {
+    flex: 1.25;
+  }
+  .glyph {
+    width: 36px;
+    height: 36px;
+  }
+  .metrictext {
+    font-size: 12px;
+  }
+  .layout {
+    grid-template-columns: 0.93fr 1.2fr;
+    gap: 15px;
+  }
+  .item {
+    padding: 10px 13px;
+    gap: 8px;
+  }
+  .itemtitle {
+    font-size: 13px;
+  }
+  article {
+    padding: 21px;
+  }
+}
+@media (max-width: 850px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .list {
+    max-height: 310px;
+  }
+  .metric {
+    position: relative;
+    flex-direction: column;
+    align-items: start;
+    padding: 15px;
+  }
+  .glyph {
+    position: absolute;
+    right: 10px;
+    top: 16px;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+  }
+  .glyph svg {
+    width: 16px;
+    height: 16px;
+  }
+  .metric.all {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex: 1.4;
+    padding: 6px 10px;
+  }
+  .ring {
+    width: 46px;
+    height: 46px;
+  }
+  .ring b {
+    font-size: 15px;
+  }
+  .metrictext strong {
+    font-size: 13px;
+  }
+  .metrictext b {
+    font-size: 23px;
+  }
+  .private {
+    display: none;
+  }
+  .stamp time {
+    font-size: 12px;
+  }
+  .intro {
+    margin-top: 22px;
+  }
+  .item {
+    padding-inline: 17px;
+  }
+  .bar {
+    height: 62px;
+  }
+}
+@media (max-width: 680px) {
+  .wrap {
+    width: 94vw;
+  }
+  .intro {
+    flex-direction: column;
+    align-items: start;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .stamp {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .stamp time {
+    margin: 0;
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .metric.all {
+    grid-column: 1/-1;
+    border-bottom: 1px solid var(--line);
+    padding: 9px;
+  }
+  .metric.all .metrictext {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .metric {
+    padding: 13px 4px;
+    text-align: center;
+    align-items: center;
+  }
+  .metrictext {
+    text-align: center;
+    font-size: 11.5px;
+  }
+  .metrictext b {
+    font-size: 22px;
+  }
+  .glyph {
+    display: none;
+  }
+  .tools {
+    gap: 7px;
+  }
+  .tools button {
+    padding: 9px;
+    font-size: 0;
+    gap: 0;
+  }
+  .tools button svg {
+    width: 18px;
+    height: 18px;
+  }
+  .brand {
+    font-size: 18px;
+    gap: 7px;
+  }
+  .brand svg {
+    width: 32px;
+  }
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  .detailhead .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    gap: 6px;
+  }
+  .layout {
+    margin-top: 14px;
+  }
+  .item {
+    grid-template-columns: 30px 1fr auto 12px;
+    gap: 7px;
+    padding: 10px 12px;
+  }
+  .area {
+    width: 28px;
+    height: 28px;
+    padding: 6px;
+  }
+  .listhead,
+  .listfoot {
+    padding: 12px 15px;
+  }
+  .itemtitle {
+    font-size: 12.5px;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 5px 9px;
+  }
+  .list {
+    max-height: 254px;
+  }
+  article {
+    padding: 18px 15px;
+  }
+  .observed {
+    padding: 12px;
+    gap: 8px;
+  }
+  .steps p,
+  .meaning,
+  .observed {
+    font-size: 13px;
+  }
+  .steps {
+    gap: 14px;
+  }
+  article h2 {
+    font-size: 22px;
+  }
+  footer {
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+@media (max-width: 375px) {
+  .item {
+    grid-template-columns: 1fr auto 13px;
+  }
+  .area {
+    display: none;
+  }
+  .metrictext {
+    font-size: 10px;
+  }
+  .detailhead .eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.2px;
+  }
+  .badge {
+    font-size: 10px;
+  }
+  .intro h1 {
+    font-size: 25px;
+  }
+}
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  body {
+    color: #111;
+    background: white;
+  }
+  .wrap {
+    width: 100%;
+  }
+  header {
+    background: white;
+    color: #112c3a;
+  }
+  .bar {
+    height: auto;
+  }
+  .logo,
+  .tools,
+  .index,
+  dialog,
+  .chev,
+  .glyph,
+  .ring svg,
+  #instructions {
+    display: none !important;
+  }
+  .intro {
+    margin: 12px 0;
+  }
+  h1 {
+    font-size: 24px;
+  }
+  .metrics,
+  .layout {
+    display: block;
+  }
+  .metrics {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .metric,
+  .metric.all {
+    flex: 1;
+    padding: 8px;
+    border: 0;
+    box-shadow: none !important;
+  }
+  .metrictext {
+    font-size: 10pt;
+  }
+  .metrictext b,
+  .metrictext strong {
+    font-size: 13pt;
+  }
+  .ring {
+    height: auto;
+    width: auto;
+  }
+  .panel {
+    overflow: visible;
+    box-shadow: none;
+    border: none;
+  }
+  article,
+  .interactive article:not(.selected) {
+    display: block;
+    padding: 16px 0;
+    break-inside: avoid;
+    border-bottom: 1px solid #adbdcc;
+  }
+  .observed {
+    padding: 4px;
+  }
+  .meaning,
+  .steps p {
+    font-size: 10pt;
+  }
+  .steps {
+    gap: 9px;
+  }
+  .detailhead {
+    break-after: avoid;
+  }
+  .source {
+    margin-top: 7px;
+    padding-top: 6px;
+  }
+  article h2 {
+    font-size: 18px;
+  }
+  .metrics {
+    break-inside: avoid;
+  }
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3M12 15v2"/></symbol>
+<symbol id="Network" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M3 9h18M3 15h18"/></symbol>
+<symbol id="Protection" viewBox="0 0 24 24"><path d="M12 2 3.5 6v6c0 5 5.5 8.6 8.5 10 3-1.4 8.5-5 8.5-10V6zM8 12l3 3 5-6"/></symbol>
+<symbol id="Updates" viewBox="0 0 24 24"><path d="M20 10a8 8 0 0 0-14-3L4 10m0-6v6h6M4 14a8 8 0 0 0 14 3l2-3m0 6v-6h-6"/></symbol>
+<symbol id="Sharing" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18"/></symbol>
+<symbol id="print" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="Action" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 9v5M12 17v.2"/></symbol>
+<symbol id="Review" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.3"/><path d="m16 16 5 5M10 7v6M7 10h6"/></symbol>
+<symbol id="Unknown" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="M9 9a3 3 0 1 1 5 2.3c-1 .8-2 1.1-2 2.7M12 17v.1"/></symbol>
+<symbol id="Passed" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="m7.5 12 3 3 6-6"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M4 6h2m4 0h10M4 12h2m4 0h10M4 18h2m4 0h10"/></symbol>
+</svg>
+<header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 40 40" class="logo" aria-hidden="true">
+<path d="m18 3 14 5v10c0 8-7 14-14 18C11 32 4 26 4 18V8Z" stroke="#64dfc7" stroke-width="2.7"/>
+<circle cx="17.5" cy="17" r="6.8" stroke="white" stroke-width="2.4"/>
+<path d="m23 22 11 11" stroke="white" stroke-width="3.5"/></svg>Exposure Lens</div>
+<div class="tools"><span class="private"><svg><use href="#lock"/></svg>Local only</span>
+<button id="how"><svg><use href="#Updates"/></svg>How to recheck</button>
+<button id="printBtn"><svg><use href="#print"/></svg>Print report</button></div>
+</div></header>
+<main class="wrap">
+<div class="intro"><div><div class="eyebrow">Synthetic example &nbsp; / &nbsp; No device checked</div>
+<h1>Windows security review</h1></div>
+<div class="stamp">Illustrative findings<time datetime="2026-12-31T06:36:50Z">2026-12-31T06:36:50Z</time></div></div>
+
+
+<section class="metrics" aria-label="Filter checks by result">
+<button class="metric all" data-filter="all" aria-pressed="true"><span class="ring"><svg id="donut" viewBox="0 0 64 64" aria-hidden="true"></svg><b>13</b></span><span class="metrictext"><strong>All checks</strong><span>12 assessed</span></span></button>
+<button class="metric Action" data-filter="Action" aria-pressed="false" ><span class="glyph"><svg><use href="#Action"/></svg></span><span class="metrictext"><b>1</b><span>Action needed</span></span></button><button class="metric Passed" data-filter="Passed" aria-pressed="false" ><span class="glyph"><svg><use href="#Passed"/></svg></span><span class="metrictext"><b>8</b><span>Passed</span></span></button><button class="metric Review" data-filter="Review" aria-pressed="false" ><span class="glyph"><svg><use href="#Review"/></svg></span><span class="metrictext"><b>3</b><span>Review</span></span></button><button class="metric Unknown" data-filter="Unknown" aria-pressed="false" ><span class="glyph"><svg><use href="#Unknown"/></svg></span><span class="metrictext"><b>1</b><span>Unknown</span></span></button>
+</section>
+<div class="layout">
+<section class="panel index" aria-label="Checks">
+<div class="line listhead"><h2>Checks <span id="count" aria-live="polite">13</span></h2>
+<select id="category" aria-label="Filter by category"><option value="all">All categories</option><option>Network</option><option>Protection</option><option>Sharing</option><option>Updates</option></select></div>
+<div class="list">
+
+<button class="item Action" data-id="FW-Public" data-cat="Network" data-status="Action" aria-pressed="true">
+<svg class="area"><use href="#Network"/></svg><span class="itemtitle">Public firewall<small>Network</small></span>
+<span class="badge"><i></i>Action</span><svg class="chev"><use href="#go"/></svg></button>
+
+<button class="item Review" data-id="UP-01" data-cat="Updates" data-status="Review" aria-pressed="false">
+<svg class="area"><use href="#Updates"/></svg><span class="itemtitle">Update restart<small>Updates</small></span>
+<span class="badge"><i></i>Review</span><svg class="chev"><use href="#go"/></svg></button>
+
+<button class="item Review" data-id="SMB-02" data-cat="Sharing" data-status="Review" aria-pressed="false">
+<svg class="area"><use href="#Sharing"/></svg><span class="itemtitle">Shared folders<small>Sharing</small></span>
+<span class="badge"><i></i>Review</span><svg class="chev"><use href="#go"/></svg></button>
+
+<button class="item Review" data-id="SMB-04" data-cat="Sharing" data-status="Review" aria-pressed="false">
+<svg class="area"><use href="#Sharing"/></svg><span class="itemtitle">SalemDrop exchange<small>Sharing</small></span>
+<span class="badge"><i></i>Review</span><svg class="chev"><use href="#go"/></svg></button>
+
+<button class="item Unknown" data-id="SMB-03" data-cat="Sharing" data-status="Unknown" aria-pressed="false">
+<svg class="area"><use href="#Sharing"/></svg><span class="itemtitle">Broad share permissions<small>Sharing</small></span>
+<span class="badge"><i></i>Unknown</span><svg class="chev"><use href="#go"/></svg></button>
+
+<button class="item Passed" data-id="FW-Private" data-cat="Network" data-status="Passed" aria-pressed="false">
+<svg class="area"><use href="#Network"/></svg><span class="itemtitle">Private firewall<small>Network</small></span>
+<span class="badge"><i></i>Passed</span><svg class="chev"><use href="#go"/></svg></button>
+
+<button class="item Passed" data-id="FW-Domain" data-cat="Network" data-status="Passed" aria-pressed="false">
+<svg class="area"><use href="#Network"/></svg><span class="itemtitle">Domain firewall<small>Network</small></span>
+<span class="badge"><i></i>Passed</span><svg class="chev"><use href="#go"/></svg></button>
+
+<button class="item Passed" data-id="NET-01" data-cat="Network" data-status="Passed" aria-pressed="false">
+<svg class="area"><use href="#Network"/></svg><span class="itemtitle">Network trust<small>Network</small></span>
+<span class="badge"><i></i>Passed</span><svg class="chev"><use href="#go"/></svg></button>
+
+<button class="item Passed" data-id="AV-01" data-cat="Protection" data-status="Passed" aria-pressed="false">
+<svg class="area"><use href="#Protection"/></svg><span class="itemtitle">Real-time antivirus<small>Protection</small></span>
+<span class="badge"><i></i>Passed</span><svg class="chev"><use href="#go"/></svg></button>
+
+<button class="item Passed" data-id="AV-02" data-cat="Protection" data-status="Passed" aria-pressed="false">
+<svg class="area"><use href="#Protection"/></svg><span class="itemtitle">Antivirus definitions<small>Protection</small></span>
+<span class="badge"><i></i>Passed</span><svg class="chev"><use href="#go"/></svg></button>
+
+<button class="item Passed" data-id="AC-01" data-cat="Protection" data-status="Passed" aria-pressed="false">
+<svg class="area"><use href="#Protection"/></svg><span class="itemtitle">Administrator prompts<small>Protection</small></span>
+<span class="badge"><i></i>Passed</span><svg class="chev"><use href="#go"/></svg></button>
+
+<button class="item Passed" data-id="UP-02" data-cat="Updates" data-status="Passed" aria-pressed="false">
+<svg class="area"><use href="#Updates"/></svg><span class="itemtitle">Recent update history<small>Updates</small></span>
+<span class="badge"><i></i>Passed</span><svg class="chev"><use href="#go"/></svg></button>
+
+<button class="item Passed" data-id="SMB-01" data-cat="Sharing" data-status="Passed" aria-pressed="false">
+<svg class="area"><use href="#Sharing"/></svg><span class="itemtitle">Legacy SMB server<small>Sharing</small></span>
+<span class="badge"><i></i>Passed</span><svg class="chev"><use href="#go"/></svg></button>
+
+</div>
+<div class="line listfoot"><span id="position">Select a check for guidance</span><button id="reset">Reset filters</button></div>
+</section>
+<div class="panel detail" id="detail" tabindex="-1" aria-label="Check details">
+
+<article class="Action selected" data-detail="FW-Public">
+<div class="line detailhead"><span class="eyebrow"><svg><use href="#Network"/></svg>Network &nbsp; / &nbsp; FW-Public</span><span class="badge"><i></i>Action needed</span></div>
+<h2>Public firewall</h2>
+
+<div class="observed"><svg><use href="#Action"/></svg><div>Microsoft Defender Firewall is off for the Public profile. A connection currently uses this profile.</div></div>
+<p class="meaning">This measures Microsoft’s firewall profile even when that network type is inactive. A separate firewall may provide protection.</p>
+<div class="steps">
+<section><h3><span>1</span>Where to look</h3><p class="location">Windows Security → Firewall &amp; network protection → Public network</p></section>
+<section><h3><span>2</span>Recommended action</h3><p>Check your firewall provider. If Windows protects this profile, turn on Microsoft Defender Firewall. Leave managed settings to your administrator.</p></section>
+<section><h3><span>3</span>How to verify</h3><p>Confirm this profile shows On, then run another check. If you use a separate provider, verify its protection directly.</p></section>
+</div>
+<div class="source">Source &nbsp;·&nbsp; Windows Firewall · ActiveStore</div>
+</article>
+
+<article class="Review " data-detail="UP-01">
+<div class="line detailhead"><span class="eyebrow"><svg><use href="#Updates"/></svg>Updates &nbsp; / &nbsp; UP-01</span><span class="badge"><i></i>Review</span></div>
+<h2>Update restart</h2>
+
+<div class="observed"><svg><use href="#Review"/></svg><div>Windows Update reports that a restart is required.</div></div>
+<p class="meaning">A restart may be needed to complete an installation. This check covers Windows Update requests only.</p>
+<div class="steps">
+<section><h3><span>1</span>Where to look</h3><p class="location">Settings → Windows Update</p></section>
+<section><h3><span>2</span>Recommended action</h3><p>Save your work and use Windows Update to schedule a restart if one is requested.</p></section>
+<section><h3><span>3</span>How to verify</h3><p>After restarting, open Windows Update and run another assessment.</p></section>
+</div>
+<div class="source">Source &nbsp;·&nbsp; Windows Update Agent · system information</div>
+</article>
+
+<article class="Review " data-detail="SMB-02">
+<div class="line detailhead"><span class="eyebrow"><svg><use href="#Sharing"/></svg>Sharing &nbsp; / &nbsp; SMB-02</span><span class="badge"><i></i>Review</span></div>
+<h2>Shared folders</h2>
+
+<div class="observed"><svg><use href="#Review"/></svg><div>One custom file share is configured. A public network profile is also active.</div></div>
+<p class="meaning">Counts non-special SMB folder shares, including hidden custom shares. Configuring a share alone does not establish internet exposure.</p>
+<div class="steps">
+<section><h3><span>1</span>Where to look</h3><p class="location">Computer Management → Shared Folders → Shares</p></section>
+<section><h3><span>2</span>Recommended action</h3><p>Review the owner and purpose of each custom share. Check for open transfers before stopping unused shares. Leave Windows administrative shares intact.</p></section>
+<section><h3><span>3</span>How to verify</h3><p>Confirm that only intended folders remain shared. Active shares will continue to appear for review.</p></section>
+</div>
+<div class="source">Source &nbsp;·&nbsp; Local SMB file-share inventory</div>
+</article>
+
+<article class="Review " data-detail="SMB-04">
+<div class="line detailhead"><span class="eyebrow"><svg><use href="#Sharing"/></svg>Sharing &nbsp; / &nbsp; SMB-04</span><span class="badge"><i></i>Review</span></div>
+<h2>SalemDrop exchange</h2>
+
+<div class="observed"><svg><use href="#Review"/></svg><div>The share exists with encryption required. Confirm you still need it.</div></div>
+<p class="meaning">This checks the share named SalemDrop and the server’s encryption policy. It does not test a connection to a phone.</p>
+<div class="steps">
+<section><h3><span>1</span>Where to look</h3><p class="location">Computer Management → Shared Folders → Shares → SalemDrop</p></section>
+<section><h3><span>2</span>Recommended action</h3><p>If transfers are finished, confirm no files are open and stop sharing that folder. Otherwise verify the intended accounts, encryption requirement and trusted network.</p></section>
+<section><h3><span>3</span>How to verify</h3><p>When finished, rerun to confirm the share is absent. An intentional encrypted share remains a review item.</p></section>
+</div>
+<div class="source">Source &nbsp;·&nbsp; Local share and SMB encryption settings</div>
+</article>
+
+<article class="Unknown " data-detail="SMB-03">
+<div class="line detailhead"><span class="eyebrow"><svg><use href="#Sharing"/></svg>Sharing &nbsp; / &nbsp; SMB-03</span><span class="badge"><i></i>Unknown</span></div>
+<h2>Broad share permissions</h2>
+
+<div class="observed"><svg><use href="#Unknown"/></svg><div>The app could not verify every share access list. Review permissions locally.</div></div>
+<p class="meaning">Looks for allow entries for Everyone, Guests, Users, Authenticated Users and Anonymous Logon. Deny rules, group membership, NTFS permissions and firewall policy also affect actual access.</p>
+<div class="steps">
+<section><h3><span>1</span>Where to look</h3><p class="location">Computer Management → Shared Folders → Shares → Share properties → Share Permissions</p></section>
+<section><h3><span>2</span>Recommended action</h3><p>Review wide grants with the folder owner. Limit writing to the intended accounts and check the folder’s Security tab as well.</p></section>
+<section><h3><span>3</span>How to verify</h3><p>Verify effective permissions, then rerun. A broad allow entry remains flagged even if another rule limits access.</p></section>
+</div>
+<div class="source">Source &nbsp;·&nbsp; SMB share-level access lists</div>
+</article>
+
+<article class="Passed " data-detail="FW-Private">
+<div class="line detailhead"><span class="eyebrow"><svg><use href="#Network"/></svg>Network &nbsp; / &nbsp; FW-Private</span><span class="badge"><i></i>Passed</span></div>
+<h2>Private firewall</h2>
+
+<div class="observed"><svg><use href="#Passed"/></svg><div>Microsoft Defender Firewall is on for the Private profile.</div></div>
+<p class="meaning">This measures Microsoft’s firewall profile even when that network type is inactive. A separate firewall may provide protection.</p>
+<div class="steps">
+<section><h3><span>1</span>Where to look</h3><p class="location">Windows Security → Firewall &amp; network protection → Private network</p></section>
+<section><h3><span>2</span>Recommended action</h3><p>Keep the profile enabled. Review individual app exceptions if connectivity changes.</p></section>
+<section><h3><span>3</span>How to verify</h3><p>Confirm this profile shows On, then run another check. If you use a separate provider, verify its protection directly.</p></section>
+</div>
+<div class="source">Source &nbsp;·&nbsp; Windows Firewall · ActiveStore</div>
+</article>
+
+<article class="Passed " data-detail="FW-Domain">
+<div class="line detailhead"><span class="eyebrow"><svg><use href="#Network"/></svg>Network &nbsp; / &nbsp; FW-Domain</span><span class="badge"><i></i>Passed</span></div>
+<h2>Domain firewall</h2>
+
+<div class="observed"><svg><use href="#Passed"/></svg><div>Microsoft Defender Firewall is on for the Domain profile.</div></div>
+<p class="meaning">This measures Microsoft’s firewall profile even when that network type is inactive. A separate firewall may provide protection.</p>
+<div class="steps">
+<section><h3><span>1</span>Where to look</h3><p class="location">Windows Security → Firewall &amp; network protection → Domain network</p></section>
+<section><h3><span>2</span>Recommended action</h3><p>Keep the profile enabled. Review individual app exceptions if connectivity changes.</p></section>
+<section><h3><span>3</span>How to verify</h3><p>Confirm this profile shows On, then run another check. If you use a separate provider, verify its protection directly.</p></section>
+</div>
+<div class="source">Source &nbsp;·&nbsp; Windows Firewall · ActiveStore</div>
+</article>
+
+<article class="Passed " data-detail="NET-01">
+<div class="line detailhead"><span class="eyebrow"><svg><use href="#Network"/></svg>Network &nbsp; / &nbsp; NET-01</span><span class="badge"><i></i>Passed</span></div>
+<h2>Network trust</h2>
+
+<div class="observed"><svg><use href="#Passed"/></svg><div>Connection profiles — 1 public, 0 private and 0 domain.</div></div>
+<p class="meaning">A Private profile can allow network discovery and sharing. Only you can decide whether the network is trustworthy.</p>
+<div class="steps">
+<section><h3><span>1</span>Where to look</h3><p class="location">Settings → Network &amp; internet → Wi-Fi or Ethernet → Connected network</p></section>
+<section><h3><span>2</span>Recommended action</h3><p>Use Public on shared or unfamiliar networks. Use Private on trusted networks when local discovery or sharing is needed. Leave domain profiles to your administrator.</p></section>
+<section><h3><span>3</span>How to verify</h3><p>Check the category of each active connection. A trusted Private network can remain a review item.</p></section>
+</div>
+<div class="source">Source &nbsp;·&nbsp; Windows connection profiles</div>
+</article>
+
+<article class="Passed " data-detail="AV-01">
+<div class="line detailhead"><span class="eyebrow"><svg><use href="#Protection"/></svg>Protection &nbsp; / &nbsp; AV-01</span><span class="badge"><i></i>Passed</span></div>
+<h2>Real-time antivirus</h2>
+
+<div class="observed"><svg><use href="#Passed"/></svg><div>Defender reports real-time protection is on.</div></div>
+<p class="meaning">This measures Defender in normal active mode. A passive or disabled Defender can accompany another antivirus.</p>
+<div class="steps">
+<section><h3><span>1</span>Where to look</h3><p class="location">Windows Security → Settings → Manage providers</p></section>
+<section><h3><span>2</span>Recommended action</h3><p>Keep real-time protection enabled and review Windows Security alerts.</p></section>
+<section><h3><span>3</span>How to verify</h3><p>Confirm your antivirus reports real-time protection. Another provider can leave this check unknown.</p></section>
+</div>
+<div class="source">Source &nbsp;·&nbsp; Microsoft Defender status</div>
+</article>
+
+<article class="Passed " data-detail="AV-02">
+<div class="line detailhead"><span class="eyebrow"><svg><use href="#Protection"/></svg>Protection &nbsp; / &nbsp; AV-02</span><span class="badge"><i></i>Passed</span></div>
+<h2>Antivirus definitions</h2>
+
+<div class="observed"><svg><use href="#Passed"/></svg><div>Reported signature age in days — 1.</div></div>
+<p class="meaning">Exposure Lens flags signatures older than three days for review. This local threshold alone cannot establish whether the PC is protected.</p>
+<div class="steps">
+<section><h3><span>1</span>Where to look</h3><p class="location">Windows Security → Virus &amp; threat protection → Protection updates</p></section>
+<section><h3><span>2</span>Recommended action</h3><p>Keep automatic security intelligence updates enabled.</p></section>
+<section><h3><span>3</span>How to verify</h3><p>Confirm a successful update and a recent protection date, then recheck.</p></section>
+</div>
+<div class="source">Source &nbsp;·&nbsp; Microsoft Defender signature age</div>
+</article>
+
+<article class="Passed " data-detail="AC-01">
+<div class="line detailhead"><span class="eyebrow"><svg><use href="#Protection"/></svg>Protection &nbsp; / &nbsp; AC-01</span><span class="badge"><i></i>Passed</span></div>
+<h2>Administrator prompts</h2>
+
+<div class="observed"><svg><use href="#Passed"/></svg><div>User Account Control and administrator prompts are enabled.</div></div>
+<p class="meaning">The User Account Control master switch and administrator prompt policy help you review changes that require elevated privileges.</p>
+<div class="steps">
+<section><h3><span>1</span>Where to look</h3><p class="location">Start → Change User Account Control settings</p></section>
+<section><h3><span>2</span>Recommended action</h3><p>Keep prompts enabled. Review the publisher before approving a change.</p></section>
+<section><h3><span>3</span>How to verify</h3><p>After any required restart, run the check again. Both UAC and administrator prompts should be enabled.</p></section>
+</div>
+<div class="source">Source &nbsp;·&nbsp; Windows UAC policy</div>
+</article>
+
+<article class="Passed " data-detail="UP-02">
+<div class="line detailhead"><span class="eyebrow"><svg><use href="#Updates"/></svg>Updates &nbsp; / &nbsp; UP-02</span><span class="badge"><i></i>Passed</span></div>
+<h2>Recent update history</h2>
+
+<div class="observed"><svg><use href="#Passed"/></svg><div>All 8 inspected installation attempts reported success.</div></div>
+<p class="meaning">Checks installation attempts from the last 14 days within the latest 50 history entries. It cannot establish which updates are missing.</p>
+<div class="steps">
+<section><h3><span>1</span>Where to look</h3><p class="location">Settings → Windows Update → Update history</p></section>
+<section><h3><span>2</span>Recommended action</h3><p>Use Windows Update to check for newer updates.</p></section>
+<section><h3><span>3</span>How to verify</h3><p>Confirm the latest attempt for each affected update succeeded. A previous failure can remain visible for 14 days.</p></section>
+</div>
+<div class="source">Source &nbsp;·&nbsp; Windows Update Agent · local history</div>
+</article>
+
+<article class="Passed " data-detail="SMB-01">
+<div class="line detailhead"><span class="eyebrow"><svg><use href="#Sharing"/></svg>Sharing &nbsp; / &nbsp; SMB-01</span><span class="badge"><i></i>Passed</span></div>
+<h2>Legacy SMB server</h2>
+
+<div class="observed"><svg><use href="#Passed"/></svg><div>The Windows SMBv1 server setting is off.</div></div>
+<p class="meaning">The SMBv1 server supports a legacy file-sharing protocol. This setting cannot establish network reachability.</p>
+<div class="steps">
+<section><h3><span>1</span>Where to look</h3><p class="location">Start → Turn Windows features on or off → SMB 1.0/CIFS File Sharing Support</p></section>
+<section><h3><span>2</span>Recommended action</h3><p>Keep the legacy server feature disabled.</p></section>
+<section><h3><span>3</span>How to verify</h3><p>After any requested restart, confirm the SMBv1 server feature is disabled and rerun the check.</p></section>
+</div>
+<div class="source">Source &nbsp;·&nbsp; SMB server configuration</div>
+</article>
+
+<div id="empty" hidden>No checks match these filters. Reset the filters to see all results.</div>
+</div></div>
+<noscript><p>All results are shown below the list. Enable JavaScript to filter or select individual checks.</p></noscript>
+<footer><span>Exposure Lens &nbsp; v1.0.0 · Synthetic data</span><span>Settings only. No internet reachability test or malware scan.</span></footer>
+</main>
+<dialog id="instructions">
+<div class="line"><h2>Run another check</h2><button id="close" aria-label="Close">×</button></div>
+<p>This example uses fictional settings. For a live check on your Windows PC, start <b>ExposureLens.exe</b> and press <kbd>Enter</kbd>.</p>
+<p>A new report opens in your browser. Press <kbd>F</kbd> and then <kbd>Enter</kbd> in the app to see the saved files.</p>
+<p>If you closed the app, start it again for a fresh assessment. Refreshing this page only reloads a saved snapshot.</p>
+</dialog>
+<script>(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const buttons = Array.from(document.querySelectorAll(".item"));
+  const articles = Array.from(document.querySelectorAll("[data-detail]"));
+  const metrics = Array.from(document.querySelectorAll(".metric"));
+  const ring = $("donut"),
+    NS = "http://www.w3.org/2000/svg";
+  const arc = (2 * Math.PI * 27) / buttons.length;
+  const order = ["Action", "Review", "Unknown", "Passed"];
+  buttons.forEach((b, i) => {
+    const part = document.createElementNS(NS, "circle");
+    part.setAttribute("cx", "32");
+    part.setAttribute("cy", "32");
+    part.setAttribute("r", "27");
+    part.setAttribute("stroke-width", "5.3");
+    part.setAttribute("stroke-dasharray", String(arc - 2.1) + " 280");
+    part.setAttribute("transform", "rotate(" + String(-90 + (i * 360) / buttons.length) + " 32 32)");
+    part.setAttribute("class", b.dataset.status);
+    ring.append(part);
+  });
+  document.querySelectorAll("time").forEach((el) => {
+    const d = new Date(el.dateTime);
+    if (!isNaN(+d))
+      el.textContent = d.toLocaleString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        second: "2-digit",
+        timeZoneName: "short",
+      });
+  });
+  let selected = buttons[0].dataset.id,
+    status = "all";
+  const topOfList = document.querySelector(".list");
+  function draw(reset = false) {
+    let visible = [];
+    buttons.forEach((b) => {
+      b.hidden =
+        !(status === "all" || b.dataset.status === status) ||
+        !($("category").value === "all" || b.dataset.cat === $("category").value);
+      if (!b.hidden) visible.push(b);
+    });
+    if (!visible.some((b) => b.dataset.id === selected))
+      selected = visible.length ? visible[0].dataset.id : "";
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === selected)));
+    articles.forEach((a) => a.classList.toggle("selected", a.dataset.detail === selected));
+    metrics.forEach((b) => b.setAttribute("aria-pressed", String(status === b.dataset.filter)));
+    $("empty").hidden = visible.length !== 0;
+    $("count").textContent = visible.length;
+    $("position").textContent = String(visible.length) + " of " + String(buttons.length) + " checks shown";
+    $("reset").disabled = status === "all" && $("category").value === "all";
+    if (reset) topOfList.scrollTop = 0;
+  }
+  for (const b of buttons)
+    b.onclick = () => {
+      selected = b.dataset.id;
+      draw();
+      if (matchMedia("(max-width:850px)").matches) {
+        $("detail").scrollIntoView({ block: "start" });
+        $("detail").focus({ preventScroll: true });
+      }
+    };
+  for (const m of metrics) {
+    if (m.dataset.filter !== "all") m.style.order = 1 + order.indexOf(m.dataset.filter);
+    m.onclick = () => {
+      status = status === m.dataset.filter ? "all" : m.dataset.filter;
+      $("category").value = "all";
+      selected = "";
+      draw(true);
+    };
+  }
+  $("category").onchange = () => {
+    selected = "";
+    draw(true);
+  };
+  $("reset").onclick = () => {
+    status = "all";
+    $("category").value = "all";
+    selected = "";
+    draw(true);
+  };
+  $("how").onclick = () => $("instructions").showModal();
+  $("close").onclick = () => $("instructions").close();
+  $("printBtn").onclick = () => window.print();
+  draw();
+  document.documentElement.classList.add("interactive");
+})();
+</script>
+</body></html>
