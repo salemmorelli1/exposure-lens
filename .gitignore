@@ -13,3 +13,6 @@ Exposure-Lens*.html
 SHA256SUMS.txt
 .DS_Store
 Thumbs.db
+Exposure-Lens-Metadata*.json
+*.wasm
+/private-fixtures/

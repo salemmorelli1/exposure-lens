@@ -25,24 +25,32 @@ jobs:
         with:
           go-version: '1.26.6'
           cache: false
-      - name: Test rule decisions, report privacy and collector fixtures
-        run: go test -buildvcs=false -count=1 -v ./...
-      - name: Check Go source
-        run: go vet -buildvcs=false ./...
-      - name: Compile for 64-bit Windows
-        env:
-          GOOS: windows
-          GOARCH: amd64
-          CGO_ENABLED: "0"
-        run: go build -trimpath -buildvcs=false -o ExposureLens.exe .
-      - name: Print the executable digest
+      - name: Assemble offline page, run tests, vet and build the Windows executable
         shell: bash
-        run: sha256sum ExposureLens.exe
+        run: bash build.sh
+      - name: Test the packaged browser worker with synthetic files
+        run: node tests/runtime.cjs
+      - name: Print build digests
+        shell: bash
+        run: cat build/SHA256SUMS.txt
+      - name: Test Windows metadata output with a synthetic image
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $samples = Get-Content -Raw 'cmd/pack/assets/samples.json' | ConvertFrom-Json
+          $file = Join-Path $env:RUNNER_TEMP 'Example photo.jpg'
+          [IO.File]::WriteAllBytes($file, [Convert]::FromBase64String($samples.'Example photo.jpg'))
+          $json = & .\build\ExposureLens.exe metadata $file
+          if ($LASTEXITCODE -ne 0) { throw "Metadata command failed" }
+          $row = ($json | ConvertFrom-Json)[0]
+          if ($row.format -ne 'JPEG' -or $row.fields.Count -ne 5 -or $row.fields -notcontains 'location') { throw "Unexpected fields" }
+          if ($json -match 'Fictional|EXAMPLE|jpg|owner') { throw "Unexpected identifiers" }
+          Write-Output "Verified redacted JSON on Windows."
       - name: Run a fictional example and check the report
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          .\ExposureLens.exe demo
+          .\build\ExposureLens.exe demo
           if ($LASTEXITCODE -ne 0) { throw "Demo failed" }
           $base = Join-Path $env:LOCALAPPDATA 'ExposureLens\Examples'
           $latest = Get-ChildItem -Directory -Path $base | Sort-Object LastWriteTime -Descending | Select-Object -First 1

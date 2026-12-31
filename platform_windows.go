@@ -74,3 +74,28 @@ func openLocal(path string) bool {
 	runtime.KeepAlive(p)
 	return result > 32
 }
+
+func localInput(path string) bool {
+	vol := filepath.VolumeName(path)
+	if len(vol) != 2 || vol[1] != ':' || strings.Contains(path[2:], ":") {
+		return false
+	}
+	root, e := syscall.UTF16PtrFromString(vol + "\\")
+	if e != nil {
+		return false
+	}
+	kind, _, _ := kernel.NewProc("GetDriveTypeW").Call(uintptr(unsafe.Pointer(root)))
+	runtime.KeepAlive(root)
+	if kind != 2 && kind != 3 {
+		return false
+	}
+	if ensureDir(filepath.Dir(path)) != nil {
+		return false
+	}
+	p, e := syscall.UTF16PtrFromString(path)
+	if e != nil {
+		return false
+	}
+	attr, e := syscall.GetFileAttributes(p)
+	return e == nil && attr&syscall.FILE_ATTRIBUTE_REPARSE_POINT == 0
+}

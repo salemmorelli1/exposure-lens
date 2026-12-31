@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-%%HASH%%' 'wasm-unsafe-eval';worker-src blob:;style-src 'unsafe-inline';connect-src 'none';img-src data:;object-src 'none';base-uri 'none';form-action 'none'">
+<title>File privacy review · Exposure Lens</title>
+<style>%%CSS%%</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.2"/></symbol>
+<symbol id="gallery" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m3 17 5-5 4 4 5-6 4 5"/><circle cx="9" cy="9" r="1.3"/></symbol>
+<symbol id="doc" viewBox="0 0 24 24"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7 0v6h6M8 13h7M8 17h5"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v2M3 19l3-8h16l-3 9H4a1 1 0 0 1-1-1Z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6 6 6-6-6-6"/></symbol>
+<symbol id="closeIcon" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></symbol>
+<symbol id="print" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM8 17.5h8"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></symbol>
+<symbol id="cycle" viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 14-3l2 3M20 5v5h-5M20 14a8 8 0 0 1-14 3l-2-3m0 5v-5h5"/></symbol>
+</svg>
+<header><div class="wrap bar">
+<div class="brand"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><path d="m18 3 14 5v10c0 8-7 14-14 18C11 32 4 26 4 18V8Z" stroke="#64dfc7" stroke-width="2.7"/><circle cx="17.5" cy="17" r="6.8" stroke="white" stroke-width="2.4"/><path d="m23 22 11 11" stroke="white" stroke-width="3.5"/></svg>Exposure Lens</div>
+<div class="tools"><span class="private"><svg aria-hidden="true"><use href="#lock"/></svg>Local only</span><button id="help"><svg aria-hidden="true"><use href="#info"/></svg>How it works</button></div>
+</div></header>
+<main class="wrap">
+<div class="heading">
+ <div><div class="eyebrow" id="mode">Phase 02 &nbsp; / &nbsp; Metadata</div><h1>File privacy review</h1><p id="lead">Find details a photo or document could reveal before you share it.</p></div>
+ <div class="tools actions" id="actions" hidden>
+ <button id="again"><svg><use href="#folder"/></svg>New review</button>
+ <button id="export"><svg><use href="#down"/></svg>Export JSON</button>
+ <button id="printBtn"><svg><use href="#print"/></svg>Print</button>
+ <button id="clear"><svg><use href="#closeIcon"/></svg>Clear</button></div>
+</div>
+<noscript>This offline tool needs JavaScript and WebAssembly. Use the command line if your browser policy restricts either.</noscript>
+<input type="file" id="files" multiple hidden>
+<input type="file" id="copy" hidden>
+<div id="notice" role="status" hidden></div>
+<section class="start" id="start">
+ <div class="panel well">
+  <div id="drop">
+   <svg class="art" viewBox="0 0 280 148" aria-hidden="true">
+    <path fill="#e2f3ef" stroke="none" d="M23 100c0-27 34-30 51-53 12-18 32-32 53-32 36 0 52 26 79 31s46 15 46 40c0 46-66 53-122 53S23 129 23 100"/>
+    <g stroke="#89c6bb"><path d="M50 36h9m-4-5v10m167-12v8m-4-4h8M26 83h7m-4-4v8m213 16h12m-6-6v12"/><circle cx="210" cy="122" r="2"/><circle cx="69" cy="108" r="2"/></g>
+    <g transform="rotate(12 175 70)" stroke="#829ead" stroke-width="1.6"><path fill="white" d="M149 17h44l15 15v68a6 6 0 0 1-6 6h-53a6 6 0 0 1-6-6V23a6 6 0 0 1 6-6Z"/><path fill="#d1e2e9" d="M193 17v16h15"/><path d="M162 46h33m-33 11h33m-33 11h23m-23 11h32" stroke="#c3d6df" stroke-width="4"/></g>
+    <g transform="rotate(-10 113 81)"><rect x="63" y="39" width="100" height="79" rx="6" fill="white" stroke="#38667a"/><rect x="70" y="46" width="86" height="60" rx="2" fill="#d2ecf6" stroke="none"/><circle cx="92" cy="62" r="8" fill="#f4b568" stroke="none"/><path d="m70 91 30-21 42 36H70" fill="#5fbcae" stroke="none"/><path d="m85 106 46-45 25 27v18" fill="#248b80" stroke="none"/><path d="m118 74 13-13 12 13-9-3-5 4-6-4" fill="#effaf8" stroke="none"/></g>
+    <path d="m187 106 23 23" stroke="#16364a" stroke-width="13"/><path d="m185 105 10 10" stroke="#83b8ba" stroke-width="6"/>
+    <circle cx="166" cy="86" r="31" stroke="#16364a" stroke-width="6" fill="#f3fffb"/><circle cx="166" cy="86" r="24" stroke="#bce1dc"/>
+    <g transform="translate(152 69)" stroke="#007d70" stroke-width="2.6"><rect x="3" y="14" width="22" height="17" rx="3" fill="#d9f5ed"/><path d="M7 14V9a7 7 0 0 1 14 0v5m-7 7v3"/></g>
+   </svg>
+   <h2>Drop files here</h2>
+   <p>Up to 20 files · 32 MiB each · 128 MiB total</p>
+   <div class="tools"><button class="primary" id="choose"><svg><use href="#folder"/></svg>Choose files</button>
+   <button id="sample">Try a sample<svg><use href="#arrow"/></svg></button></div>
+  </div>
+ </div>
+ <aside class="panel guide">
+  <h2>What gets checked</h2>
+  <div><span class="tile"><svg><use href="#gallery"/></svg></span><section><h3>Photos</h3><p>Location tags, camera details, timestamps and credits</p><small>HEIC / HEIF · JPEG · PNG · WebP</small></section></div>
+  <div><span class="tile violet"><svg><use href="#layers"/></svg></span><section><h3>Office documents</h3><p>Authors, comments, tracked edits and hidden sheet indicators</p><small>DOCX · XLSX · PPTX</small></section></div>
+  <div><span class="tile amber"><svg><use href="#doc"/></svg></span><section><h3>PDFs <i class="badge partial">Limited</i></h3><p>Plain-text metadata markers only. Protected and compressed entries may be missed.</p></section></div>
+ </aside>
+</section>
+<section class="working panel" id="working" hidden>
+ <h2 id="progress" role="status">Starting the inspector…</h2>
+ <progress id="bar"></progress><button id="cancel">Cancel</button>
+</section>
+<div id="review" hidden>
+ <div id="summary" class="summary"></div>
+ <div class="workspace">
+ <section class="panel queue">
+ <div class="queuehead"><h2>Files</h2><label><input type="checkbox" id="names"> Show names</label></div>
+ <div id="list"></div>
+ </section>
+ <section class="panel" id="detail" tabindex="-1" aria-label="Selected file"></section>
+ </div>
+</div>
+<div class="safety"><svg aria-hidden="true"><use href="#lock"/></svg><p><strong>Review runs on this device.</strong> No file uploads. The inspector never edits originals. Reports omit filenames, paths and metadata values.</p></div>
+<footer><div>Exposure Lens &nbsp; · &nbsp; Phase 2 preview</div><div>Review the visible content and filename separately.</div></footer>
+<section id="paper"></section>
+</main>
+<dialog id="about" aria-labelledby="howTitle"><h2 id="howTitle">How this review works</h2>
+<p>Choose local files you have permission to inspect. A copy of each file is read in memory in a browser worker. The app never sends the file to a server. Cloud folders may download a local copy when opened.</p>
+<p>A listed field means a tag or marker was detected. It may be blank. The review checks selected metadata only. It cannot decide whether a file is safe to publish.</p>
+<p>Names stay hidden unless you enable <b>Show names</b>. Export and print always use file numbers. Disable print headers and footers to exclude the browser’s page address. Even a redacted report may be sensitive. Clear removes results from this page.</p>
+<p>To compare versions, edit a separate copy in its original app and choose <b>Check a copy</b>. Compare only the intended pair. Different formats and incomplete checks can hide fields.</p>
+<p>Use a current Edge or Chrome browser with JavaScript, WebAssembly and local workers. No installation or local server is required.</p>
+<button class="primary" id="dismiss">Got it</button></dialog>
+<script type="application/json" id="examples">%%SAMPLES%%</script>
+<script type="text/plain" id="worker">%%WORKER%%</script>
+<script type="text/plain" id="module">%%WASM%%</script>
+<script>%%APP%%</script>
+<!--
+%%LICENSE%%
+-->
+</body></html>

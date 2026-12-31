@@ -11,7 +11,7 @@ const (
 	review   = "Review"
 	unknown  = "Unknown"
 	clear    = "Passed"
-	version  = "1.0.0"
+	version  = "1.1.0-preview.1"
 )
 
 var ranks = map[string]int{priority: 0, review: 1, unknown: 2, clear: 3}

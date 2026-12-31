@@ -2,7 +2,25 @@
 
 [![Windows and Linux checks](https://github.com/salemmorelli1/exposure-lens/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/salemmorelli1/exposure-lens/actions/workflows/check.yml)
 
-**[Try the interactive example](https://salemmorelli1.github.io/exposure-lens/)** · **[Download for Windows 11 x64](https://github.com/salemmorelli1/exposure-lens/releases/download/v1.0.0/Exposure-Lens-Windows-x64.zip)** · [Release and checksums](https://github.com/salemmorelli1/exposure-lens/releases/tag/v1.0.0)
+## Phase 2 preview · File privacy review
+
+Before sharing a photo or document, identify metadata that could expose a location, an author or a device. Compare the original with a revised copy, then export a report that omits names, paths and actual metadata values.
+
+**[Walkthrough and supported checks](docs/METADATA.md)** · [Stable Phase 1 release](https://github.com/salemmorelli1/exposure-lens/releases/tag/v1.0.0)
+
+![Offline metadata inspector showing four fictional files](docs/metadata-preview.png)
+
+### Try the preview
+
+- In the preview ZIP, open **Exposure-Lens-Metadata.html** in a local browser, or launch **ExposureLens.exe**, type **M** and press Enter. Choose **Try a sample**, then **Try a revised copy**.
+- From this source tree, run `bash build.sh` using Go 1.26.6 and open `build/Exposure-Lens-Metadata.html`. The Windows application is in the same build folder.
+- Live inspection requires an explicit selection. The tool checks common photo and Office formats and flags a limited set of plain-text PDF markers. It leaves files unchanged. A result with no flags cannot rule out other disclosures.
+
+[The shared Go parser](internal/metadata) runs both natively and as WebAssembly in a browser worker. It uses only standard library packages. The browser UI, runtime and examples ship in a single offline file. The [test workflow](.github/workflows/check.yml) exercises the new parser and the original Windows review with synthetic data.
+
+## Phase 1 · Windows diagnostics
+
+**[Try the Phase 1 example](https://salemmorelli1.github.io/exposure-lens/)** · **[Download v1.0.0 for Windows 11 x64](https://github.com/salemmorelli1/exposure-lens/releases/download/v1.0.0/Exposure-Lens-Windows-x64.zip)** · [Release and checksums](https://github.com/salemmorelli1/exposure-lens/releases/tag/v1.0.0)
 
 Exposure Lens gives a Windows user a local answer to three questions. Which security settings need attention? Where can I check them? How do I confirm a fix?
 
@@ -12,7 +30,7 @@ Phase 1 runs **13 read-only checks** covering firewall profiles, network trust, 
 
 ![Synthetic sample of the local dashboard](docs/example.png)
 
-## Run the Windows package
+### Run the original Windows package
 
 Download the Windows ZIP above and use **Extract All**. Open the extracted **Exposure-Lens** folder. Open **ExposureLens.exe** and press **Enter** to review the current PC. Start as a normal user. The program uses the built-in Windows PowerShell host. It has no Python, Node, web server or third-party application dependency. The target is Windows 11 x64.
 
@@ -85,9 +103,9 @@ go run . demo
 
 The demo should produce **1 Action, 3 Review, 1 Unknown and 8 Passed**. The Windows test substitutes simulated PowerShell providers. Linux supports the tests, demo and Windows cross-build. Live collection requires Windows.
 
-## Build the Windows executable
+## Build the original Windows executable
 
-The source uses the Go standard library. It embeds the collector and static report assets. In this source folder, run the following with Go 1.26.6 and Git Bash to reproduce the supplied x64 build.
+The source uses the Go standard library. It embeds the collector and static report assets. In the v1.0.0 source folder from the previous step, run the following with Go 1.26.6 and Git Bash to reproduce the supplied x64 build.
 
 ```bash
 bash build.sh
@@ -97,7 +115,7 @@ The resulting executable and a new checksum list are under `build/`. The build u
 
 ### Release integrity
 
-The Windows ZIP contains this version’s source, a fictional report and an internal checksum manifest. To check the download first, save [SHA256SUMS.txt](https://github.com/salemmorelli1/exposure-lens/releases/download/v1.0.0/SHA256SUMS.txt) and the ZIP in the same folder. From Git Bash in that folder run `sha256sum -c SHA256SUMS.txt`. Stop if verification fails.
+The original v1.0.0 ZIP contains its matching source, a fictional report and an internal checksum manifest. To check the download first, save [SHA256SUMS.txt](https://github.com/salemmorelli1/exposure-lens/releases/download/v1.0.0/SHA256SUMS.txt) and the ZIP in the same folder. From Git Bash in that folder run `sha256sum -c SHA256SUMS.txt`. Stop if verification fails.
 
 After extraction, you can compare the executable with a separate build from this tag. The SHA-256 digest for the v1.0.0 Windows x64 executable is `48a014a0662c8cded178c0bede72fb62e7d6b7ac52c745033c9c7f07bee517fd`.
 
