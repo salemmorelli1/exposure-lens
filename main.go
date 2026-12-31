@@ -10,11 +10,18 @@ import (
 	"time"
 )
 
-const usage = "Usage: ExposureLens.exe [check | demo | help]\nNo argument opens the interactive session. 'check' saves without opening a browser. 'demo' uses synthetic data."
+const usage = "Usage: ExposureLens.exe [check | demo | metadata [FILE ...] | help]\nNo argument opens the interactive session. 'check' saves without opening a browser. 'demo' uses synthetic data.\nUse metadata for the offline file picker, or supply up to 20 explicit files for JSON."
 
 func main() { os.Exit(run(os.Args[1:])) }
 
 func run(args []string) int {
+	if len(args) > 1 && strings.EqualFold(args[0], "metadata") {
+		if len(args) > 21 {
+			fmt.Fprintln(os.Stderr, usage)
+			return 2
+		}
+		return metadataCLI(args[1:], os.Stdout)
+	}
 	if len(args) > 1 {
 		fmt.Println(usage)
 		return 2
@@ -26,7 +33,7 @@ func run(args []string) int {
 		case "help", "-h", "--help":
 			fmt.Println(usage)
 			return 0
-		case "demo", "check":
+		case "demo", "check", "metadata":
 		default:
 			fmt.Println(usage)
 			return 2
@@ -57,14 +64,22 @@ func run(args []string) int {
 	if err != nil {
 		return stop("Cannot locate a fixed local application data folder. No report was written.")
 	}
+	if mode == "metadata" {
+		return openInspector(base)
+	}
 	if interactive {
 		fmt.Println("\nRead-only review of network, protection, update and sharing settings.")
-		fmt.Println("No administrator launch needed. No file content scan or remote probing.")
-		fmt.Println("A private HTML report opens in your default browser.")
-		fmt.Println("Each run saves a separate copy under %LOCALAPPDATA%\\ExposureLens\\Reports.")
-		fmt.Print("\nPress Enter to check this PC, D for a demo, or Q to exit. ")
+		fmt.Println("No administrator launch needed. The PC check does not inspect your files.")
+		fmt.Println("For file metadata, choose M and select files in your browser.")
+		fmt.Println("PC reports are saved under %LOCALAPPDATA%\\ExposureLens\\Reports.")
+		fmt.Print("\nPress Enter to check this PC, M for file metadata, D for a demo, or Q to exit. ")
 		switch prompt() {
 		case "":
+		case "m":
+			if openInspector(base) != 0 {
+				return stop("Could not open the file inspector. Open the separate HTML file instead.")
+			}
+			return 0
 		case "d":
 			mode = "demo"
 		default:
