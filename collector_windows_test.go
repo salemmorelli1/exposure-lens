@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"os/exec"
 	"path/filepath"
@@ -16,6 +17,7 @@ func TestPowerShellFixture(t *testing.T) {
 		t.Fatal(err)
 	}
 	fixture := `
+$script:historyRequested = $false
 function Get-ItemProperty { [pscustomobject]@{EnableLUA=1;ConsentPromptBehaviorAdmin=5} }
 function Get-NetConnectionProfile { [pscustomobject]@{NetworkCategory='Public'} }
 function Get-NetFirewallProfile {
@@ -33,23 +35,35 @@ function Get-SmbShareAccess { [pscustomobject]@{AccountName='S-1-1-0';AccessCont
 function New-Object {
  param([string]$ComObject)
  if($ComObject -eq 'Microsoft.Update.SystemInfo') { return [pscustomobject]@{RebootRequired=$true} }
+ if($ComObject -eq 'Microsoft.Update.Session') { $script:historyRequested = $true }
  throw 'Simulated unavailable provider'
 }
 `
+	// Finish with a positive assertion. The deliberately failing last provider
+	// can leave Windows PowerShell's last-command status false even after catch.
+	finish := `
+if (-not $script:historyRequested) { throw 'Missing update-history request' }
+[Console]::Out.WriteLine('END-OF-FIXTURE')
+`
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, filepath.Join(sys, "WindowsPowerShell", "v1.0", "powershell.exe"), "-NoProfile", "-NonInteractive", "-Command", fixture+collector)
+	cmd := exec.CommandContext(ctx, filepath.Join(sys, "WindowsPowerShell", "v1.0", "powershell.exe"), "-NoProfile", "-NonInteractive", "-Command", fixture+collector+finish)
 	raw, err := cmd.Output()
 	if err != nil {
-		t.Fatal("Windows PowerShell fixture did not run")
+		t.Fatalf("Windows PowerShell fixture did not finish (%v, %d bytes of simulated output)", err, len(raw))
 	}
-	facts := decodeFacts(raw)
+	raw = bytes.TrimSpace(raw)
+	marker := []byte("END-OF-FIXTURE")
+	if !bytes.HasSuffix(raw, marker) {
+		t.Fatal("Windows PowerShell fixture did not reach its final assertion")
+	}
+	facts := decodeFacts(bytes.TrimSuffix(raw, marker))
 	for key, want := range (Facts{"fwPublic": 0, "fwPrivate": 1, "fwDomain": 1, "netPublic": 1, "netPrivate": 0, "uac": 1, "prompt": 5, "avEnabled": 1, "signatureAge": 1, "realTime": 1, "defenderNormal": 1, "restart": 1, "smb1": 0, "dropCount": 1, "dropEncrypted": 1, "encryptionRequired": 1, "shareCount": 1, "broadWrite": 1, "broadRead": 0}) {
 		if got, ok := facts[key]; !ok || got != want {
 			t.Errorf("unexpected value for %s", key)
 		}
 	}
-	if facts.has("updateEvents") {
+	if facts.has("updateEvents") || facts.has("updateIssues") {
 		t.Fatal("provider failure should produce no history")
 	}
 }

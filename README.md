@@ -97,11 +97,8 @@ The resulting executable and a new checksum list are under `build/`. The build u
 
 ### Release integrity
 
-The original Windows package includes the application source, a fictional report and a checksum manifest. The repository adds portfolio links, broader ignore rules for report files and updated CI checks. All application code and embedded assets match the packaged source.
+The Windows ZIP contains this version’s source, a fictional report and an internal checksum manifest. To check the download first, save [SHA256SUMS.txt](https://github.com/salemmorelli1/exposure-lens/releases/download/v1.0.0/SHA256SUMS.txt) and the ZIP in the same folder. From Git Bash in that folder run `sha256sum -c SHA256SUMS.txt`. Stop if verification fails.
 
-| Phase 1 artifact | SHA-256 |
-| --- | --- |
-| Windows ZIP | `4f623424c5f4d4480516f552caee13b6046bc5cbc98e351e01d99330c7c8a6db` |
-| ExposureLens.exe | `48a014a0662c8cded178c0bede72fb62e7d6b7ac52c745033c9c7f07bee517fd` |
+After extraction, you can compare the executable with a separate build from this tag. The SHA-256 digest for the v1.0.0 Windows x64 executable is `48a014a0662c8cded178c0bede72fb62e7d6b7ac52c745033c9c7f07bee517fd`.
 
 The [Go license](docs/GO-LICENSE.txt) covers the Go runtime and standard library in the compiled application.
